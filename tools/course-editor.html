@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ابزار محلی مدیریت دوره‌ها | ریاضیات خیام</title>
+  <style>
+    :root{--ink:#223b36;--paper:#f7f5ef;--white:#fffefa;--line:#deddd3;--clay:#b66f4d;--muted:#758178;--font:Tahoma,"Segoe UI",Arial,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.9 var(--font)}.wrap{width:min(1080px,calc(100% - 32px));margin:35px auto}.head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}.head h1{font-size:23px;margin:0}.head p{color:var(--muted);font-size:11px;margin:4px 0}.notice{background:#f1e8dc;border:1px solid #e6d5c3;padding:12px 15px;margin-bottom:18px;color:#76533e;font-size:11px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--white);border:1px solid var(--line);padding:20px}.panel h2{font-size:15px;margin:0 0 16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:10px;color:#697970}input,select,textarea{width:100%;border:1px solid #dedfd6;background:#fff;padding:10px;color:var(--ink);font:11px var(--font);outline:none}input:focus,select:focus,textarea:focus{border-color:#9cafa2}textarea{min-height:84px;resize:vertical}.checks{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:12px}.checks label{display:flex;align-items:center;gap:6px}.checks input{width:auto}.btn{border:1px solid transparent;background:var(--ink);color:white;padding:10px 15px;font:11px var(--font);cursor:pointer}.btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}.btn.danger{background:#f4e8e2;color:#8f4d38;border-color:#e4c9bd}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.list{display:flex;flex-direction:column;gap:8px;max-height:680px;overflow:auto}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #ebe9e1;padding:10px 12px}.item strong{display:block;font-size:11px}.item small{color:var(--muted);font-size:9px}.item-actions{display:flex;gap:5px;flex-shrink:0}.item-actions button{background:transparent;border:1px solid var(--line);padding:5px 8px;font:10px var(--font);cursor:pointer}.count{color:var(--muted);font-size:10px;margin-bottom:10px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);font-size:11px}.help{font-size:10px;line-height:2;color:var(--muted);margin-top:12px}.status{margin-top:10px;font-size:10px;color:#54735e;min-height:20px}@media(max-width:760px){.layout{grid-template-columns:1fr}.head{display:block}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <div><h1>ابزار محلی مدیریت دوره‌ها</h1><p>ریاضیات خیام · ویرایش فایل اطلاعات دوره‌ها بدون نوشتن JSON</p></div>
+      <button class="btn secondary" id="importBtn" type="button">بارگذاری courses.json</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </header>
+    <div class="notice"><b>توجه:</b> این ابزار پنل آنلاین یا متصل به سایت نیست. اطلاعات فقط در همین صفحه و تا زمان بستن آن نگهداری می‌شود. در پایان باید فایل JSON را دانلود کنی و جایگزین <code>docs/data/courses.json</code> کنی؛ سپس تغییرات را در GitHub ثبت کنی.</div>
+
+    <div class="layout">
+      <section class="panel">
+        <h2 id="formTitle">افزودن دوره یا محصول جدید</h2>
+        <form id="courseForm">
+          <input type="hidden" id="editId">
+          <div class="form-grid">
+            <div class="field full"><label for="title">عنوان محصول</label><input id="title" required placeholder="مثلاً جزوه ریاضی عمومی ۱"></div>
+            <div class="field"><label for="level">مقطع</label><select id="level"><option value="first">دوره اول</option><option value="second">دوره دوم</option><option value="university">دانشگاهی</option></select></div>
+            <div class="field"><label for="grade">پایه / سطح</label><input id="grade" placeholder="مثلاً پایه یازدهم"></div>
+            <div class="field"><label for="track">رشته</label><select id="track"><option value="general">عمومی</option><option value="humanities">علوم انسانی</option><option value="experimental">علوم تجربی</option><option value="mathematics">ریاضی و فیزیک</option><option value="university">دانشگاهی</option></select></div>
+            <div class="field"><label for="subject">موضوع</label><select id="subject"><option value="math">ریاضی</option><option value="statistics">آمار و احتمال</option></select></div>
+            <div class="field"><label for="type">نوع محتوا</label><select id="type"><option value="course">دوره آموزشی</option><option value="notes">جزوه</option><option value="exam">نمونه سؤال</option><option value="package">پکیج</option></select></div>
+            <div class="field"><label for="price">قیمت به تومان (اختیاری)</label><input id="price" type="number" min="0" step="1000" placeholder="مثلاً ۱۵۰۰۰۰"></div>
+            <div class="field"><label for="badge">برچسب کوتاه</label><input id="badge" placeholder="مثلاً ویژه امتحان"></div>
+            <div class="field"><label for="cover">رنگ جلد</label><select id="cover"><option value="sage">سبز ملایم</option><option value="sand">کرم</option><option value="rose">صورتی خاکی</option><option value="blue">آبی</option><option value="olive">زیتونی</option><option value="ink">سبز تیره</option></select></div>
+            <div class="field"><label for="format">قالب ارائه</label><input id="format" placeholder="مثلاً PDF قابل چاپ"></div>
+            <div class="field full"><label for="description">توضیحات کوتاه</label><textarea id="description" placeholder="این محصول برای چه کسانی است و چه کمکی می‌کند؟"></textarea></div>
+            <div class="field full"><label for="topics">سرفصل‌ها (هر سرفصل در یک خط)</label><textarea id="topics" placeholder="فصل اول&#10;فصل دوم&#10;تمرین‌های منتخب"></textarea></div>
+          </div>
+          <div class="checks">
+            <label><input id="featured" type="checkbox"> نمایش در پیشنهادها</label>
+            <label><input id="published" type="checkbox" checked> انتشار در فهرست</label>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit" id="saveBtn">افزودن به فهرست</button>
+            <button class="btn secondary" type="button" id="clearBtn">پاک کردن فرم</button>
+          </div>
+          <div class="status" id="status" role="status"></div>
+          <p class="help">بعد از ذخیره، از ستون کناری فایل JSON را خروجی بگیر. نام و شناسه هر محصول باید یکتا باشد؛ شناسه به‌صورت خودکار از عنوان ساخته می‌شود.</p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>محصولات فعلی</h2>
+        <div class="count" id="count">۰ محصول بارگذاری شده</div>
+        <div class="list" id="items"><div class="empty">هنوز فایلی بارگذاری نشده است. ابتدا courses.json فعلی را انتخاب کن.</div></div>
+        <div class="actions">
+          <button class="btn" id="exportBtn" type="button">دانلود فایل courses.json</button>
+          <button class="btn secondary" id="templateBtn" type="button">ساخت فهرست خالی</button>
+        </div>
+        <p class="help">پس از دانلود، فایل را در پوشه <code>docs/data/</code> جایگزین فایل قبلی کن. سپس در GitHub فایل جدید را Commit کن تا محتوای سایت به‌روز شود.</p>
+      </section>
+    </div>
+  </main>
+<script>
+(() => {
+  'use strict';
+  let items = [];
+  const $ = (id) => document.getElementById(id);
+  const labels = {
+    level: { first: 'دوره اول', second: 'دوره دوم', university: 'دانشگاهی' },
+    track: { general: 'عمومی', humanities: 'علوم انسانی', experimental: 'علوم تجربی', mathematics: 'ریاضی و فیزیک', university: 'دانشگاهی' },
+    subject: { math: 'ریاضی', statistics: 'آمار و احتمال' },
+    type: { course: 'دوره آموزشی', notes: 'جزوه', exam: 'نمونه سؤال', package: 'پکیج' }
+  };
+  const faNum = new Intl.NumberFormat('fa-IR');
+  const slugify = (text) => String(text).trim().toLowerCase().replace(/[^\u0600-\u06FFa-z0-9]+/g, '-').replace(/^-|-$/g, '') || `course-${Date.now()}`;
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function render() {
+    $('count').textContent = `${faNum.format(items.length)} محصول بارگذاری شده`;
+    if (!items.length) {
+      $('items').innerHTML = '<div class="empty">فهرست خالی است. فایل courses.json را بارگذاری کن یا محصول جدید بساز.</div>';
+      return;
+    }
+    $('items').innerHTML = items.map((item, index) => `
+      <div class="item"><div><strong>${esc(item.title)}</strong><small>${esc(labels.level[item.level] || '')} · ${esc(item.grade || '')} · ${esc(labels.type[item.type] || '')}</small></div>
+      <div class="item-actions"><button type="button" data-edit="${index}">ویرایش</button><button type="button" data-delete="${index}">حذف</button></div></div>`).join('');
+  }
+  function clearForm() {
+    $('courseForm').reset(); $('editId').value = ''; $('published').checked = true;
+    $('formTitle').textContent = 'افزودن دوره یا محصول جدید'; $('saveBtn').textContent = 'افزودن به فهرست'; $('status').textContent = '';
+  }
+  function populate(item) {
+    $('editId').value = item.id;
+    ['title','level','grade','track','subject','type','price','badge','cover','format','description'].forEach(key => { $(key).value = item[key] ?? ''; });
+    $('topics').value = (item.topics || []).join('\n');
+    $('featured').checked = Boolean(item.featured); $('published').checked = item.published !== false;
+    $('formTitle').textContent = 'ویرایش محصول'; $('saveBtn').textContent = 'ذخیره تغییرات'; $('status').textContent = 'در حال ویرایش محصول انتخاب‌شده هستی.';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  $('courseForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const title = $('title').value.trim();
+    const level = $('level').value, track = $('track').value, subject = $('subject').value, type = $('type').value;
+    const previousId = $('editId').value;
+    const id = previousId || slugify(title);
+    const collision = items.some(item => item.id === id && item.id !== previousId);
+    if (collision) { $('status').textContent = 'این شناسه از قبل وجود دارد؛ عنوان را کمی تغییر بده.'; return; }
+    const existing = items.find(item => item.id === previousId);
+    const now = new Date().toISOString();
+    const course = {
+      id, createdAt: existing?.createdAt || now, updatedAt: now, title, level, levelLabel: labels.level[level], grade: $('grade').value.trim(),
+      track, trackLabel: labels.track[track], subject, subjectLabel: labels.subject[subject],
+      type, typeLabel: labels.type[type], description: $('description').value.trim(),
+      topics: $('topics').value.split('\n').map(s => s.trim()).filter(Boolean),
+      format: $('format').value.trim(), audience: '',
+      price: $('price').value === '' ? null : Number($('price').value),
+      priceNote: 'قیمت را پیش از انتشار بررسی و اصلاح کن.', badge: $('badge').value.trim(),
+      cover: $('cover').value, coverKicker: `${$('grade').value.trim()} · ${labels.subject[subject]}`,
+      coverTitle: title, coverNumber: level === 'university' ? 'UNI' : ($('grade').value.match(/\d+/)?.[0] || 'KM'),
+      featured: $('featured').checked, published: $('published').checked
+    };
+    if (previousId) {
+      const index = items.findIndex(item => item.id === previousId);
+      if (index >= 0) items[index] = course;
+    } else items.unshift(course);
+    render(); clearForm(); $('status').textContent = 'محصول در فهرست محلی ثبت شد. در پایان فایل JSON را دانلود کن.';
+  });
+  $('items').addEventListener('click', event => {
+    const edit = event.target.closest('[data-edit]');
+    const del = event.target.closest('[data-delete]');
+    if (edit) populate(items[Number(edit.dataset.edit)]);
+    if (del) {
+      const index = Number(del.dataset.delete);
+      if (confirm(`«${items[index].title}» حذف شود؟`)) { items.splice(index, 1); render(); clearForm(); }
+    }
+  });
+  $('clearBtn').addEventListener('click', clearForm);
+  $('templateBtn').addEventListener('click', () => { if (items.length && !confirm('فهرست فعلی پاک شود و فهرست خالی ساخته شود؟')) return; items = []; render(); clearForm(); });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async event => {
+    const file = event.target.files?.[0]; if (!file) return;
+    try { const parsed = JSON.parse(await file.text()); if (!Array.isArray(parsed)) throw new Error('ساختار فایل باید آرایه‌ای از محصولات باشد.'); items = parsed; render(); $('status').textContent = 'فهرست با موفقیت بارگذاری شد.'; }
+    catch (error) { alert(`بارگذاری فایل انجام نشد: ${error.message}`); }
+    event.target.value = '';
+  });
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(items, null, 2)], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'courses.json'; anchor.click(); URL.revokeObjectURL(url);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
